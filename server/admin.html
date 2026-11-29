@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Hotel Admin</title>
+  <style>
+    body { font-family: Arial; max-width: 480px; margin: 30px auto; }
+    input, button, select { display: block; width: 100%; margin: 6px 0; padding: 10px; box-sizing: border-box; }
+    pre { background: #eee; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2>Add room type</h2>
+  <input id="tName" placeholder="Name (e.g. Deluxe Room)" />
+  <input id="tDesc" placeholder="Description" />
+  <input id="tPrice" placeholder="Base price per night" type="number" />
+  <input id="tCap" placeholder="Capacity (guests)" type="number" />
+  <input id="tPhoto" placeholder="Photo URL (optional)" />
+  <input id="tPano" placeholder="360 panorama URL (optional)" />
+  <button onclick="addType()">Add room type</button>
+
+  <h2>Add room</h2>
+  <input id="rNum" placeholder="Room number (e.g. 101)" />
+  <input id="rFloor" placeholder="Floor" type="number" />
+  <input id="rType" placeholder="Room type ID (see list below)" type="number" />
+  <button onclick="addRoom()">Add room</button>
+
+  <button onclick="load()">Show room types and rooms</button>
+
+  <h3>Result</h3>
+  <pre id="out">Nothing yet</pre>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    const out = document.getElementById("out");
+    const v = (id) => document.getElementById(id).value;
+
+    async function call(path, method, body) {
+      try {
+        const res = await fetch(API + path, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + (localStorage.getItem("token") || ""),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json();
+        out.textContent = res.status + "\n" + JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = "Cannot reach server. Is it running?";
+      }
+    }
+
+    function addType() {
+      call("/room-types", "POST", {
+        name: v("tName"), description: v("tDesc"), basePrice: v("tPrice"),
+        capacity: v("tCap"), photoUrl: v("tPhoto"), panoramaUrl: v("tPano"),
+      });
+    }
+    function addRoom() {
+      call("/rooms", "POST", { number: v("rNum"), floor: v("rFloor"), roomTypeId: v("rType") });
+    }
+    async function load() {
+      await call("/room-types", "GET");
+      const first = out.textContent;
+      await call("/rooms", "GET");
+      out.textContent = "ROOM TYPES:\n" + first + "\n\nROOMS:\n" + out.textContent;
+    }
+  </script>
+</body>
+</html>
