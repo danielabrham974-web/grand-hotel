@@ -26,10 +26,10 @@
   <button onclick="addRoom()">Add room</button>
 
   <button onclick="load()">Show room types and rooms</button>
-<h2>Set panorama for a room type</h2>
-<input id="pId" placeholder="Room type ID" type="number" />
-<input id="pUrl" placeholder="Panorama URL" />
-<button onclick="setPano()">Save panorama</button>
+<h2>Set photo for a room type</h2>
+<input id="phId" placeholder="Room type ID" type="number" />
+<input id="phUrl" placeholder="Photo URL" />
+<button onclick="setPhoto()">Save photo</button>
   <h3>Result</h3>
   <pre id="out">Nothing yet</pre>
 
@@ -56,6 +56,9 @@
     }
     function setPano() {
   call("/room-types/" + v("pId"), "PATCH", { panoramaUrl: v("pUrl") });
+}
+function setPhoto() {
+  call("/room-types/" + v("phId"), "PATCH", { photoUrl: v("phUrl") });
 }
 
     function addType() {
