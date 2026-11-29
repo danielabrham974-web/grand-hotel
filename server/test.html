@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>API Test</title>
+  <style>
+    body { font-family: Arial; max-width: 420px; margin: 30px auto; }
+    input, button { display: block; width: 100%; margin: 8px 0; padding: 10px; box-sizing: border-box; }
+    pre { background: #eee; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2>Signup</h2>
+  <input id="sName" placeholder="Name" />
+  <input id="sEmail" placeholder="Email" />
+  <input id="sPass" placeholder="Password" type="password" />
+  <button onclick="signup()">Sign up</button>
+
+  <h2>Login</h2>
+  <input id="lEmail" placeholder="Email" />
+  <input id="lPass" placeholder="Password" type="password" />
+  <button onclick="login()">Log in</button>
+
+  <button onclick="me()">Test /api/me (needs login)</button>
+
+  <h3>Result</h3>
+  <pre id="out">Nothing yet</pre>
+
+  <script>
+    const API = "http://localhost:5000";
+    const out = document.getElementById("out");
+
+    async function send(url, body, token) {
+      try {
+        const res = await fetch(API + url, {
+          method: body ? "POST" : "GET",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json();
+        out.textContent = res.status + "\n" + JSON.stringify(data, null, 2);
+        return data;
+      } catch (e) {
+        out.textContent = "Cannot reach server. Is it running?";
+      }
+    }
+
+    function signup() {
+      send("/api/auth/signup", {
+        name: document.getElementById("sName").value,
+        email: document.getElementById("sEmail").value,
+        password: document.getElementById("sPass").value,
+      });
+    }
+
+    async function login() {
+      const data = await send("/api/auth/login", {
+        email: document.getElementById("lEmail").value,
+        password: document.getElementById("lPass").value,
+      });
+      if (data && data.token) localStorage.setItem("token", data.token);
+    }
+
+    function me() {
+      send("/api/me", null, localStorage.getItem("token"));
+    }
+  </script>
+</body>
+</html>

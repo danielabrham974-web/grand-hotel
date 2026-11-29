@@ -1,5 +1,7 @@
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const { requireAuth } = require("./middleware/auth");
 
 const app = express();
 app.use(cors());
@@ -7,6 +9,13 @@ app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send("Grand Hotel API is running");
+});
+
+app.use("/api/auth", require("./routes/auth"));
+
+// test route: only works when logged in
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json({ message: "You are logged in", user: req.user });
 });
 
 app.listen(5000, () => {
