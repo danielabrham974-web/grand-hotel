@@ -26,7 +26,10 @@
   <button onclick="addRoom()">Add room</button>
 
   <button onclick="load()">Show room types and rooms</button>
-
+<h2>Set panorama for a room type</h2>
+<input id="pId" placeholder="Room type ID" type="number" />
+<input id="pUrl" placeholder="Panorama URL" />
+<button onclick="setPano()">Save panorama</button>
   <h3>Result</h3>
   <pre id="out">Nothing yet</pre>
 
@@ -51,6 +54,9 @@
         out.textContent = "Cannot reach server. Is it running?";
       }
     }
+    function setPano() {
+  call("/room-types/" + v("pId"), "PATCH", { panoramaUrl: v("pUrl") });
+}
 
     function addType() {
       call("/room-types", "POST", {

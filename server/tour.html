@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Virtual Room Tour</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: 30px auto; padding: 0 10px; }
+    select { padding: 10px; width: 100%; margin-bottom: 10px; }
+    #panorama { width: 100%; height: 500px; border-radius: 8px; background: #222; }
+    #info { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h2>Virtual Room Tour</h2>
+  <select id="typeSelect" onchange="show()"></select>
+  <div id="info"></div>
+  <div id="panorama"></div>
+  <p>Drag with your mouse (or finger) to look around. Scroll to zoom.</p>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    let types = [];
+    let viewer = null;
+
+    async function init() {
+      const res = await fetch(API + "/room-types");
+      types = await res.json();
+      const select = document.getElementById("typeSelect");
+      select.innerHTML = types.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+      if (types.length) show();
+    }
+
+    function show() {
+      const id = Number(document.getElementById("typeSelect").value);
+      const t = types.find(x => x.id === id);
+      document.getElementById("info").innerHTML =
+        `<b>${t.name}</b> - ${t.basePrice} ETB per night, up to ${t.capacity} guests<br>${t.description}`;
+
+      if (viewer) { viewer.destroy(); viewer = null; }
+      const box = document.getElementById("panorama");
+
+      if (!t.panoramaUrl) {
+        box.innerHTML = '<p style="color:white;padding:20px">No 360 tour for this room yet.</p>';
+        return;
+      }
+      box.innerHTML = "";
+      viewer = pannellum.viewer("panorama", {
+        type: "equirectangular",
+        panorama: t.panoramaUrl,
+        autoLoad: true,
+        autoRotate: -2,
+        showFullscreenCtrl: true,
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

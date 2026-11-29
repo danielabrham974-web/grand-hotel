@@ -76,5 +76,26 @@ router.post("/rooms", adminOnly, async (req, res) => {
     res.status(400).json({ message: "Could not create room (room number may already exist)" });
   }
 });
+// Admin updates a room type (for example, to add the panorama)
+router.patch("/room-types/:id", adminOnly, async (req, res) => {
+  try {
+    const { name, description, basePrice, capacity, photoUrl, panoramaUrl } = req.body;
+    const data = {};
+    if (name) data.name = name;
+    if (description) data.description = description;
+    if (basePrice) data.basePrice = Number(basePrice);
+    if (capacity) data.capacity = Number(capacity);
+    if (photoUrl !== undefined) data.photoUrl = photoUrl || null;
+    if (panoramaUrl !== undefined) data.panoramaUrl = panoramaUrl || null;
+
+    const updated = await prisma.roomType.update({
+      where: { id: Number(req.params.id) },
+      data,
+    });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ message: "Could not update room type" });
+  }
+});
 
 module.exports = router;
