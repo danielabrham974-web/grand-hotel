@@ -1,0 +1,125 @@
+const express = require("express");
+const prisma = require("../prisma");
+const { requireAuth } = require("../middleware/auth");
+
+const router = express.Router();
+
+function parseDates(checkInStr, checkOutStr) {
+  const checkIn = new Date(checkInStr);
+  const checkOut = new Date(checkOutStr);
+  if (isNaN(checkIn) || isNaN(checkOut)) return { error: "Invalid dates" };
+  if (checkOut <= checkIn) return { error: "Check-out must be after check-in" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (checkIn < today) return { error: "Check-in cannot be in the past" };
+  const nights = Math.round((checkOut - checkIn) / 86400000);
+  return { checkIn, checkOut, nights };
+}
+
+// A room is free if NO active booking overlaps the dates
+function findFreeRoom(roomTypeId, checkIn, checkOut) {
+  return prisma.room.findFirst({
+    where: {
+      roomTypeId,
+      status: { not: "MAINTENANCE" },
+      bookings: {
+        none: {
+          status: { not: "CANCELLED" },
+          checkIn: { lt: checkOut },
+          checkOut: { gt: checkIn },
+        },
+      },
+    },
+  });
+}
+
+// Which room types are available for these dates? (public)
+// Example: /api/availability?checkIn=2026-12-05&checkOut=2026-12-08
+router.get("/availability", async (req, res) => {
+  const d = parseDates(req.query.checkIn, req.query.checkOut);
+  if (d.error) return res.status(400).json({ message: d.error });
+
+  const types = await prisma.roomType.findMany();
+  const result = [];
+  for (const t of types) {
+    const free = await prisma.room.count({
+      where: {
+        roomTypeId: t.id,
+        status: { not: "MAINTENANCE" },
+        bookings: {
+          none: {
+            status: { not: "CANCELLED" },
+            checkIn: { lt: d.checkOut },
+            checkOut: { gt: d.checkIn },
+          },
+        },
+      },
+    });
+    result.push({
+      ...t,
+      freeRooms: free,
+      nights: d.nights,
+      totalPrice: t.basePrice * d.nights,
+    });
+  }
+  res.json(result);
+});
+
+// Create a booking (logged-in guest)
+router.post("/bookings", requireAuth, async (req, res) => {
+  try {
+    const { roomTypeId, checkIn, checkOut } = req.body;
+    if (!roomTypeId) return res.status(400).json({ message: "roomTypeId is required" });
+
+    const d = parseDates(checkIn, checkOut);
+    if (d.error) return res.status(400).json({ message: d.error });
+
+    const type = await prisma.roomType.findUnique({ where: { id: Number(roomTypeId) } });
+    if (!type) return res.status(404).json({ message: "Room type not found" });
+
+    const room = await findFreeRoom(type.id, d.checkIn, d.checkOut);
+    if (!room) return res.status(400).json({ message: "No room of this type is free on those dates" });
+
+    const booking = await prisma.booking.create({
+      data: {
+        userId: req.user.id,
+        roomId: room.id,
+        checkIn: d.checkIn,
+        checkOut: d.checkOut,
+        totalPrice: type.basePrice * d.nights, // dynamic pricing comes later
+      },
+      include: { room: { include: { roomType: true } } },
+    });
+
+    res.status(201).json(booking);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// My bookings
+router.get("/bookings/mine", requireAuth, async (req, res) => {
+  const bookings = await prisma.booking.findMany({
+    where: { userId: req.user.id },
+    include: { room: { include: { roomType: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  res.json(bookings);
+});
+
+// Cancel my booking
+router.patch("/bookings/:id/cancel", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const booking = await prisma.booking.findUnique({ where: { id } });
+  if (!booking || booking.userId !== req.user.id) {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+  const updated = await prisma.booking.update({
+    where: { id },
+    data: { status: "CANCELLED" },
+  });
+  res.json(updated);
+});
+
+module.exports = router;

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Book a room</title>
+  <style>
+    body { font-family: Arial; max-width: 480px; margin: 30px auto; }
+    input, button { display: block; width: 100%; margin: 6px 0; padding: 10px; box-sizing: border-box; }
+    .card { border: 1px solid #ccc; padding: 10px; margin: 8px 0; border-radius: 6px; }
+    pre { background: #eee; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2>Find a room</h2>
+  <label>Check-in</label><input id="cin" type="date" />
+  <label>Check-out</label><input id="cout" type="date" />
+  <button onclick="search()">Search</button>
+  <div id="results"></div>
+
+  <button onclick="mine()">Show my bookings</button>
+  <h3>Result</h3>
+  <pre id="out">Nothing yet</pre>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    const out = document.getElementById("out");
+    const token = () => localStorage.getItem("token") || "";
+
+    async function call(path, method, body) {
+      const res = await fetch(API + path, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: res.status, data: await res.json() };
+    }
+
+    async function search() {
+      const cin = document.getElementById("cin").value;
+      const cout = document.getElementById("cout").value;
+      const { status, data } = await call(`/availability?checkIn=${cin}&checkOut=${cout}`, "GET");
+      const box = document.getElementById("results");
+      if (status !== 200) { box.innerHTML = ""; out.textContent = data.message; return; }
+      box.innerHTML = data.map(t => `
+        <div class="card">
+          <b>${t.name}</b> (up to ${t.capacity} guests)<br>
+          ${t.nights} night(s): <b>${t.totalPrice} ETB</b><br>
+          Free rooms: ${t.freeRooms}
+          ${t.freeRooms > 0 ? `<button onclick="book(${t.id})">Book this room</button>` : "<i>Fully booked</i>"}
+        </div>`).join("");
+    }
+
+    async function book(typeId) {
+      const r = await call("/bookings", "POST", {
+        roomTypeId: typeId,
+        checkIn: document.getElementById("cin").value,
+        checkOut: document.getElementById("cout").value,
+      });
+      out.textContent = r.status + "\n" + JSON.stringify(r.data, null, 2);
+      search();
+    }
+
+    async function mine() {
+      const r = await call("/bookings/mine", "GET");
+      out.textContent = r.status + "\n" + JSON.stringify(r.data, null, 2);
+    }
+  </script>
+</body>
+</html>
