@@ -16,6 +16,7 @@ model User {
   role      String    @default("GUEST")
   createdAt DateTime  @default(now())
   bookings  Booking[]
+  orders    Order[]
 }
 
 model RoomType {
@@ -37,6 +38,7 @@ model Room {
   roomType   RoomType  @relation(fields: [roomTypeId], references: [id])
   roomTypeId Int
   bookings   Booking[]
+  orders     Order[]
 }
 
 model Booking {
@@ -50,4 +52,40 @@ model Booking {
   totalPrice Float
   status     String   @default("CONFIRMED")
   createdAt  DateTime @default(now())
+}
+
+model MenuItem {
+  id          Int         @id @default(autoincrement())
+  name        String
+  nameAm      String?
+  description String      @default("")
+  price       Float
+  category    String
+  isFasting   Boolean     @default(false)
+  image       String?
+  available   Boolean     @default(true)
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  user      User        @relation(fields: [userId], references: [id])
+  userId    Int
+  room      Room?       @relation(fields: [roomId], references: [id])
+  roomId    Int?
+  status    String      @default("RECEIVED")
+  total     Float
+  notes     String?
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  order      Order    @relation(fields: [orderId], references: [id])
+  orderId    Int
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId Int
+  quantity   Int
+  price      Float
 }

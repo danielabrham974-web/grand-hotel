@@ -30,6 +30,19 @@
 <input id="phId" placeholder="Room type ID" type="number" />
 <input id="phUrl" placeholder="Photo URL" />
 <button onclick="setPhoto()">Save photo</button>
+<h2>Add menu item</h2>
+<input id="mName" placeholder="Dish name (e.g. Doro Wat)" />
+<input id="mNameAm" placeholder="Amharic name (optional, e.g. ዶሮ ወጥ)" />
+<input id="mDesc" placeholder="Description" />
+<input id="mPrice" placeholder="Price (ETB)" type="number" />
+<input id="mCat" placeholder="Category (Breakfast, Main, Drinks, Dessert)" />
+<select id="mFast">
+  <option value="false">Not fasting food</option>
+  <option value="true">Fasting (tsom) food</option>
+</select>
+<input id="mImage" placeholder="Image URL (optional)" />
+<button onclick="addMenu()">Add menu item</button>
+<button onclick="showMenu()">Show menu</button>
   <h3>Result</h3>
   <pre id="out">Nothing yet</pre>
 
@@ -60,6 +73,13 @@
 function setPhoto() {
   call("/room-types/" + v("phId"), "PATCH", { photoUrl: v("phUrl") });
 }
+function addMenu() {
+  call("/menu", "POST", {
+    name: v("mName"), nameAm: v("mNameAm"), description: v("mDesc"),
+    price: v("mPrice"), category: v("mCat"), isFasting: v("mFast"), image: v("mImage"),
+  });
+}
+function showMenu() { call("/menu", "GET"); }
 
     function addType() {
       call("/room-types", "POST", {

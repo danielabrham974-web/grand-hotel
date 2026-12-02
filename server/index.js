@@ -16,8 +16,8 @@ app.get("/", (req, res) => {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api", require("./routes/rooms"));
 app.use("/api", require("./routes/bookings"));
+app.use("/api", require("./routes/menu"));
 
-// test route: only works when logged in
 app.get("/api/me", requireAuth, (req, res) => {
   res.json({ message: "You are logged in", user: req.user });
 });
