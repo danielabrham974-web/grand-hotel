@@ -1,0 +1,46 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api";
+
+export default function Auth({ setUser }) {
+  const [isSignup, setIsSignup] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  async function submit() {
+    setError("");
+    try {
+      if (isSignup) {
+        await api("/auth/signup", "POST", form);
+      }
+      const data = await api("/auth/login", "POST", {
+        email: form.email,
+        password: form.password,
+      });
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.user);
+      navigate("/");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  return (
+    <div className="form">
+      <h2>{isSignup ? "Create account" : "Welcome back"}</h2>
+      {error && <p className="error">{error}</p>}
+      {isSignup && <input name="name" placeholder="Full name" onChange={change} />}
+      <input name="email" placeholder="Email" onChange={change} />
+      <input name="password" type="password" placeholder="Password" onChange={change} />
+      <button onClick={submit}>{isSignup ? "Sign up" : "Log in"}</button>
+      <br />
+      <button className="link" onClick={() => setIsSignup(!isSignup)}>
+        {isSignup ? "I already have an account" : "Create a new account"}
+      </button>
+    </div>
+  );
+}
