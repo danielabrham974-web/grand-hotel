@@ -84,5 +84,52 @@ router.patch("/orders/:id/status", staff, async (req, res) => {
     res.status(404).json({ message: "Order not found" });
   }
 });
+// Guest scans the room QR: order to that room, no booking needed
+router.post("/orders/room/:number", requireAuth, async (req, res) => {
+  try {
+    const room = await prisma.room.findUnique({ where: { number: String(req.params.number) } });
+    if (!room) return res.status(404).json({ message: "Room not found" });
 
+    // Only allow if a guest is checked in or has a booking for this room
+    const now = new Date();
+    const booking = await prisma.booking.findFirst({
+      where: {
+        roomId: room.id,
+        userId: req.user.id,
+        status: { in: ["CONFIRMED", "CHECKED_IN"] },
+        checkOut: { gt: now },
+      },
+    });
+    if (!booking) return res.status(403).json({ message: "You have no active booking for this room" });
+
+    const { items, notes } = req.body;
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ message: "Your cart is empty" });
+    }
+
+    const dishes = await prisma.menuItem.findMany({
+      where: { id: { in: items.map((i) => Number(i.menuItemId)) }, available: true },
+    });
+
+    let total = 0;
+    const lines = [];
+    for (const i of items) {
+      const dish = dishes.find((d) => d.id === Number(i.menuItemId));
+      const qty = Math.floor(Number(i.quantity));
+      if (!dish || !(qty > 0) || qty > 20) return res.status(400).json({ message: "Invalid item in cart" });
+      total += dish.price * qty;
+      lines.push({ menuItemId: dish.id, quantity: qty, price: dish.price });
+    }
+
+    const order = await prisma.order.create({
+      data: { userId: req.user.id, roomId: room.id, total, notes: notes || null, items: { create: lines } },
+      include: { items: { include: { menuItem: true } }, room: true },
+    });
+    req.app.get("io").emit("order:new", order);
+    res.status(201).json(order);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message });
+  }
+});
 module.exports = router;
