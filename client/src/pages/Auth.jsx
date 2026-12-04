@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { api } from "../api";
 
 export default function Auth({ setUser }) {
+  const { t } = useTranslation();
   const [isSignup, setIsSignup] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -31,15 +33,15 @@ export default function Auth({ setUser }) {
 
   return (
     <div className="form">
-      <h2>{isSignup ? "Create account" : "Welcome back"}</h2>
+      <h2>{isSignup ? t("create") : t("welcome")}</h2>
       {error && <p className="error">{error}</p>}
-      {isSignup && <input name="name" placeholder="Full name" onChange={change} />}
-      <input name="email" placeholder="Email" onChange={change} />
-      <input name="password" type="password" placeholder="Password" onChange={change} />
-      <button onClick={submit}>{isSignup ? "Sign up" : "Log in"}</button>
+      {isSignup && <input name="name" placeholder={t("fullName")} onChange={change} />}
+      <input name="email" placeholder={t("email")} onChange={change} />
+      <input name="password" type="password" placeholder={t("password")} onChange={change} />
+      <button onClick={submit}>{isSignup ? t("signup") : t("loginBtn")}</button>
       <br />
       <button className="link" onClick={() => setIsSignup(!isSignup)}>
-        {isSignup ? "I already have an account" : "Create a new account"}
+        {isSignup ? t("haveAccount") : t("newAccount")}
       </button>
     </div>
   );

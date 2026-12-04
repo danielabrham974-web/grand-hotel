@@ -86,3 +86,5 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 .cart h3 { color: #d9b44a; margin-bottom: 12px; }
 .cart p { margin-bottom: 6px; }
 .cart input { width: 100%; padding: 12px 18px; margin: 12px 0; background: #0a0a0c; border: 1px solid #333; color: #fff; border-radius: 30px; }
+body { font-family: "Inter", "Noto Sans Ethiopic", sans-serif; }
+h1, h2, h3, .logo { font-family: "Playfair Display", "Noto Sans Ethiopic", serif; }

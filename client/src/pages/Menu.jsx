@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { useTranslation } from "react-i18next";
 import { io } from "socket.io-client";
+import { api } from "../api";
 
 export default function Menu() {
+  const { t, i18n } = useTranslation();
   const [items, setItems] = useState([]);
   const [fastingOnly, setFastingOnly] = useState(false);
   const [cart, setCart] = useState({});
@@ -20,7 +22,8 @@ export default function Menu() {
     api("/menu").then(setItems).catch((e) => setError(e.message));
     loadOrders();
   }, []);
-    useEffect(() => {
+
+  useEffect(() => {
     const socket = io("http://localhost:5000");
     socket.on("order:updated", ({ id, status }) => {
       setOrders((list) => list.map((o) => (o.id === id ? { ...o, status } : o)));
@@ -36,6 +39,7 @@ export default function Menu() {
       return next;
     });
 
+  const nameOf = (i) => (i18n.language === "am" && i.nameAm ? i.nameAm : i.name);
   const cartLines = items.filter((i) => cart[i.id]);
   const total = cartLines.reduce((sum, i) => sum + i.price * cart[i.id], 0);
 
@@ -48,7 +52,7 @@ export default function Menu() {
         items: cartLines.map((i) => ({ menuItemId: i.id, quantity: cart[i.id] })),
         notes,
       });
-      setMessage(`Order #${o.id} received for room ${o.room.number}. Total ${o.total} ETB`);
+      setMessage(`Order #${o.id} - Room ${o.room.number} - ${o.total} ETB`);
       setCart({});
       setNotes("");
       loadOrders();
@@ -62,17 +66,16 @@ export default function Menu() {
 
   return (
     <div className="menu-page">
-      <h2 className="section-title">Our Menu</h2>
-      <p className="section-sub">Ethiopian and international dishes, served to your room</p>
+      <h2 className="section-title">{t("menuTitle")}</h2>
+      <p className="section-sub">{t("menuSub")}</p>
 
       <div className="menu-filter">
-        <button className={!fastingOnly ? "" : "btn-outline"} onClick={() => setFastingOnly(false)}>All dishes</button>
-        <button className={fastingOnly ? "" : "btn-outline"} onClick={() => setFastingOnly(true)}>Fasting (ጾም)</button>
+        <button className={!fastingOnly ? "" : "btn-outline"} onClick={() => setFastingOnly(false)}>{t("allDishes")}</button>
+        <button className={fastingOnly ? "" : "btn-outline"} onClick={() => setFastingOnly(true)}>{t("fasting")}</button>
       </div>
 
       {error && <p className="error">{error}</p>}
       {message && <p className="success">{message}</p>}
-      {shown.length === 0 && !error && <p className="section-sub" style={{ marginTop: 30 }}>No dishes to show yet.</p>}
 
       {categories.map((cat) => (
         <div key={cat}>
@@ -82,9 +85,9 @@ export default function Menu() {
               <div className="menu-item" key={i.id}>
                 {i.image && <img src={i.image} alt={i.name} />}
                 <div>
-                  <h4>{i.name} {i.nameAm && <span className="am">{i.nameAm}</span>}</h4>
+                  <h4>{nameOf(i)}</h4>
                   <p>{i.description}</p>
-                  {i.isFasting && <span className="badge">Fasting</span>}
+                  {i.isFasting && <span className="badge">{t("fasting")}</span>}
                 </div>
                 <div className="menu-price">{i.price} ETB</div>
                 <div className="qty">
@@ -100,26 +103,26 @@ export default function Menu() {
 
       {cartLines.length > 0 && (
         <div className="cart">
-          <h3>Your order</h3>
+          <h3>{t("yourOrder")}</h3>
           {cartLines.map((i) => (
-            <p key={i.id}>{cart[i.id]} x {i.name} <b>{i.price * cart[i.id]} ETB</b></p>
+            <p key={i.id}>{cart[i.id]} x {nameOf(i)} <b>{i.price * cart[i.id]} ETB</b></p>
           ))}
-          <input placeholder="Notes (e.g. no onions)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-          <p className="menu-price">Total: {total} ETB</p>
-          <button onClick={order}>Order to my room</button>
+          <input placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <p className="menu-price">{t("total")}: {total} ETB</p>
+          <button onClick={order}>{t("orderRoom")}</button>
         </div>
       )}
 
       {orders.length > 0 && (
         <>
-          <h3 className="menu-cat">My orders</h3>
+          <h3 className="menu-cat">{t("myOrders")}</h3>
           {orders.map((o) => (
             <div className="menu-item" key={o.id}>
               <div>
-                <h4>Order #{o.id} - Room {o.room?.number}</h4>
+                <h4>#{o.id} - {o.room?.number}</h4>
                 <p>{o.items.map((x) => `${x.quantity} x ${x.menuItem.name}`).join(", ")}</p>
               </div>
-              <span className="badge">{o.status.replace(/_/g, " ")}</span>
+              <span className="badge">{t(o.status)}</span>
               <div className="menu-price">{o.total} ETB</div>
             </div>
           ))}

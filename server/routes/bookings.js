@@ -38,6 +38,10 @@ function findFreeRoom(roomTypeId, checkIn, checkOut) {
 // Which room types are available for these dates? (public)
 // Example: /api/availability?checkIn=2026-12-05&checkOut=2026-12-08
 router.get("/availability", async (req, res) => {
+    await prisma.booking.updateMany({
+    where: { status: "PENDING", createdAt: { lt: new Date(Date.now() - 15 * 60000) } },
+    data: { status: "CANCELLED" },
+  });
   const d = parseDates(req.query.checkIn, req.query.checkOut);
   if (d.error) return res.status(400).json({ message: d.error });
 
@@ -68,6 +72,7 @@ router.get("/availability", async (req, res) => {
   }
   res.json(result);
 });
+  if (booking.status === "PENDING") return res.status(400).json({ message: "Booking is not paid yet" });
 
 // Create a booking (logged-in guest)
 router.post("/bookings", requireAuth, async (req, res) => {
@@ -93,6 +98,8 @@ router.post("/bookings", requireAuth, async (req, res) => {
         checkOut: d.checkOut,
                totalPrice: q.total, 
                        code: "GH-" + crypto.randomBytes(4).toString("hex").toUpperCase(),// dynamic pricing comes later
+                               status: "PENDING",
+        txRef: "GH-TX-" + crypto.randomBytes(6).toString("hex"),
       },
       include: { room: { include: { roomType: true } } },
     });
@@ -102,7 +109,9 @@ router.post("/bookings", requireAuth, async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Server error" });
   }
+  
 });
+
 
 // My bookings
 router.get("/bookings/mine", requireAuth, async (req, res) => {

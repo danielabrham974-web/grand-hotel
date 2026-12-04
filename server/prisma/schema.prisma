@@ -55,6 +55,8 @@ model Booking {
   status     String   @default("CONFIRMED")
   createdAt  DateTime @default(now())
     code       String?  @unique
+      txRef      String?  @unique
+  paidAt     DateTime?
 }
 
 model MenuItem {

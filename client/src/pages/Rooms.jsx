@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../api";
 
 export default function Rooms() {
+  const { t } = useTranslation();
   const [types, setTypes] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -23,7 +25,6 @@ export default function Rooms() {
 
   useEffect(() => { load(); }, []);
 
-  // start the 360 viewer when a tour is opened
   useEffect(() => {
     if (!tour) return;
     const viewer = window.pannellum.viewer("pano", {
@@ -43,51 +44,55 @@ export default function Rooms() {
       setError("Choose check-in and check-out dates first");
       return;
     }
-    try {
+     try {
       const b = await api("/bookings", "POST", { roomTypeId: typeId, ...dates });
-      setMessage(`Booked! Room ${b.room.number}, total ${b.totalPrice} ETB`);
-      load();
+      const p = await api("/payments/start", "POST", { bookingId: b.id });
+      window.location.href = p.checkoutUrl;
     } catch (e) {
       setError(e.message);
     }
   }
 
-    return (
+  return (
     <>
       <div className="hero">
-        <p className="eyebrow">ADDIS ABABA · ETHIOPIA</p>
+        <p className="eyebrow">{t("eyebrow")}</p>
         <h1>Grand Hotel</h1>
-        <p className="sub">Luxury rooms, fine dining and unforgettable experiences in the heart of the city.</p>
+        <p className="sub">{t("sub")}</p>
         <div className="search">
           <input type="date" value={dates.checkIn} onChange={(e) => setDates({ ...dates, checkIn: e.target.value })} />
           <input type="date" value={dates.checkOut} onChange={(e) => setDates({ ...dates, checkOut: e.target.value })} />
-          <button onClick={load}>Check availability</button>
+          <button onClick={load}>{t("check")}</button>
         </div>
         {error && <p className="error">{error}</p>}
         {message && <p className="success">{message}</p>}
       </div>
 
-      <h2 className="section-title">Rooms & Suites</h2>
-      <p className="section-sub">Explore every room in 360° before you book</p>
+      <h2 className="section-title">{t("roomsTitle")}</h2>
+      <p className="section-sub">{t("roomsSub")}</p>
 
       <div className="grid">
-        {types.map((t) => (
-          <div className="card" key={t.id}>
+        {types.map((r) => (
+          <div className="card" key={r.id}>
             <div className="imgwrap">
-              {t.photoUrl ? <img src={t.photoUrl} alt={t.name} /> : <div className="noimg" />}
+              {r.photoUrl ? <img src={r.photoUrl} alt={r.name} /> : <div className="noimg" />}
             </div>
             <div className="body">
-              <h3>{t.name}</h3>
-              <p>{t.description}</p>
-              <span className="badge">Up to {t.capacity} guests</span>
-              {t.freeRooms !== undefined && <span className="badge">{t.freeRooms} available</span>}
+              <h3>{r.name}</h3>
+              <p>{r.description}</p>
+              <span className="badge">{t("guests", { count: r.capacity })}</span>
+              {r.freeRooms !== undefined && <span className="badge">{t("available", { count: r.freeRooms })}</span>}
               <p className="price">
-                {t.totalPrice ? `${t.totalPrice} ETB · ${t.nights} night(s)` : `${t.basePrice} ETB / night`}
+                {r.totalPrice ? `${r.totalPrice} ETB · ${r.nights}` : `${r.basePrice} ${t("perNight")}`}
               </p>
+              {r.breakdown &&
+                [...new Set(r.breakdown.flatMap((b) => b.reasons))].map((x) => (
+                  <span className="badge" key={x}>{x}</span>
+                ))}
               <div className="actions">
-                {t.panoramaUrl && <button className="btn-outline" onClick={() => setTour(t)}>360° Tour</button>}
-                {(t.freeRooms === undefined || t.freeRooms > 0) && (
-                  <button onClick={() => book(t.id)}>Book now</button>
+                {r.panoramaUrl && <button className="btn-outline" onClick={() => setTour(r)}>{t("tour")}</button>}
+                {(r.freeRooms === undefined || r.freeRooms > 0) && (
+                  <button onClick={() => book(r.id)}>{t("book")}</button>
                 )}
               </div>
             </div>
@@ -98,9 +103,9 @@ export default function Rooms() {
       {tour && (
         <div className="modal" onClick={() => setTour(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3>{tour.name} - Virtual tour</h3>
+            <h3>{tour.name}</h3>
             <div id="pano" style={{ width: "100%", height: "70vh" }}></div>
-            <button onClick={() => setTour(null)}>Close</button>
+            <button onClick={() => setTour(null)}>X</button>
           </div>
         </div>
       )}
