@@ -28,6 +28,7 @@ app.use("/api", require("./routes/rooms"));
 app.use("/api", require("./routes/bookings"));
 app.use("/api", require("./routes/menu"));
 app.use("/api", require("./routes/orders"));
+app.use("/api", require("./routes/requests"));
 
 app.get("/api/me", requireAuth, (req, res) => {
   res.json({ message: "You are logged in", user: req.user });

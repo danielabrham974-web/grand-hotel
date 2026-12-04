@@ -17,6 +17,7 @@ model User {
   createdAt DateTime  @default(now())
   bookings  Booking[]
   orders    Order[]
+    requests  Request[]
 }
 
 model RoomType {
@@ -39,6 +40,7 @@ model Room {
   roomTypeId Int
   bookings   Booking[]
   orders     Order[]
+    requests   Request[]
 }
 
 model Booking {
@@ -52,6 +54,7 @@ model Booking {
   totalPrice Float
   status     String   @default("CONFIRMED")
   createdAt  DateTime @default(now())
+    code       String?  @unique
 }
 
 model MenuItem {
@@ -88,4 +91,15 @@ model OrderItem {
   menuItemId Int
   quantity   Int
   price      Float
+}
+model Request {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  room      Room?    @relation(fields: [roomId], references: [id])
+  roomId    Int?
+  type      String
+  details   String?
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
 }
