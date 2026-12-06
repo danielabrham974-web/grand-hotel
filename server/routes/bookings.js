@@ -1,6 +1,6 @@
 const express = require("express");
 const prisma = require("../prisma");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireRole } = require("../middleware/auth");
 const { quote } = require("../pricing");
 const crypto = require("crypto");
 
@@ -38,10 +38,12 @@ function findFreeRoom(roomTypeId, checkIn, checkOut) {
 // Which room types are available for these dates? (public)
 // Example: /api/availability?checkIn=2026-12-05&checkOut=2026-12-08
 router.get("/availability", async (req, res) => {
-    await prisma.booking.updateMany({
+  // Cancel unpaid bookings older than 15 minutes
+  await prisma.booking.updateMany({
     where: { status: "PENDING", createdAt: { lt: new Date(Date.now() - 15 * 60000) } },
     data: { status: "CANCELLED" },
   });
+
   const d = parseDates(req.query.checkIn, req.query.checkOut);
   if (d.error) return res.status(400).json({ message: d.error });
 
@@ -72,14 +74,12 @@ router.get("/availability", async (req, res) => {
   }
   res.json(result);
 });
-  if (booking.status === "PENDING") return res.status(400).json({ message: "Booking is not paid yet" });
 
 // Create a booking (logged-in guest)
 router.post("/bookings", requireAuth, async (req, res) => {
   try {
     const { roomTypeId, checkIn, checkOut } = req.body;
     if (!roomTypeId) return res.status(400).json({ message: "roomTypeId is required" });
-        
 
     const d = parseDates(checkIn, checkOut);
     if (d.error) return res.status(400).json({ message: d.error });
@@ -89,6 +89,7 @@ router.post("/bookings", requireAuth, async (req, res) => {
 
     const room = await findFreeRoom(type.id, d.checkIn, d.checkOut);
     if (!room) return res.status(400).json({ message: "No room of this type is free on those dates" });
+
     const q = await quote(type, d.checkIn, d.checkOut);
     const booking = await prisma.booking.create({
       data: {
@@ -96,9 +97,9 @@ router.post("/bookings", requireAuth, async (req, res) => {
         roomId: room.id,
         checkIn: d.checkIn,
         checkOut: d.checkOut,
-               totalPrice: q.total, 
-                       code: "GH-" + crypto.randomBytes(4).toString("hex").toUpperCase(),// dynamic pricing comes later
-                               status: "PENDING",
+        totalPrice: q.total,
+        code: "GH-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
+        status: "PENDING",
         txRef: "GH-TX-" + crypto.randomBytes(6).toString("hex"),
       },
       include: { room: { include: { roomType: true } } },
@@ -109,9 +110,7 @@ router.post("/bookings", requireAuth, async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Server error" });
   }
-  
 });
-
 
 // My bookings
 router.get("/bookings/mine", requireAuth, async (req, res) => {
@@ -136,7 +135,6 @@ router.patch("/bookings/:id/cancel", requireAuth, async (req, res) => {
   });
   res.json(updated);
 });
-const { requireRole } = require("../middleware/auth");
 
 // Reception: check a guest in using the code from the QR
 router.post("/bookings/checkin", requireAuth, requireRole("ADMIN", "RECEPTION"), async (req, res) => {
@@ -147,10 +145,12 @@ router.post("/bookings/checkin", requireAuth, requireRole("ADMIN", "RECEPTION"),
   });
   if (!booking) return res.status(404).json({ message: "Code not found" });
   if (booking.status === "CANCELLED") return res.status(400).json({ message: "This booking is cancelled" });
+  if (booking.status === "PENDING") return res.status(400).json({ message: "Booking is not paid yet" });
   if (booking.status === "CHECKED_IN") return res.status(400).json({ message: "Already checked in" });
 
   await prisma.booking.update({ where: { id: booking.id }, data: { status: "CHECKED_IN" } });
   await prisma.room.update({ where: { id: booking.roomId }, data: { status: "OCCUPIED" } });
   res.json({ message: `Checked in ${booking.user.name} to room ${booking.room.number}` });
 });
+
 module.exports = router;

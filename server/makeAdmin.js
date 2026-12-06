@@ -2,7 +2,7 @@ require("dotenv").config();
 const prisma = require("./prisma");
 
 async function main() {
-  const email = "danielabrham974@gmail.com"; // your email
+  const email = process.argv[2];
   const user = await prisma.user.update({
     where: { email },
     data: { role: "ADMIN" },

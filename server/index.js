@@ -7,12 +7,19 @@ const { Server } = require("socket.io");
 const { requireAuth } = require("./middleware/auth");
 
 const app = express();
-app.use(cors());
+
+const allowed = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const corsOrigin = allowed.length ? allowed : true;
+
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, { cors: { origin: corsOrigin } });
 app.set("io", io);
 
 io.on("connection", (socket) => {
@@ -35,6 +42,7 @@ app.get("/api/me", requireAuth, (req, res) => {
   res.json({ message: "You are logged in", user: req.user });
 });
 
-server.listen(5000, () => {
-  console.log("Server running on http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
