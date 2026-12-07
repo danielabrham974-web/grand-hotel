@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function RoomOrder() {
   const { number } = useParams();

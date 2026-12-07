@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { api } from "../api";
+import { BASE } from "../config";
 
 const NEXT = { RECEIVED: "PREPARING", PREPARING: "ON_THE_WAY", ON_THE_WAY: "DELIVERED" };
 const LABEL = { PREPARING: "Start preparing", ON_THE_WAY: "Send to room", DELIVERED: "Mark delivered" };

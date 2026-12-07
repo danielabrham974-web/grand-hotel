@@ -1,4 +1,5 @@
-const API = "http://localhost:5000/api";
+import { BASE } from "./config";
+const API = BASE + "/api";
 
 export async function api(path, method = "GET", body) {
   const token = localStorage.getItem("token");

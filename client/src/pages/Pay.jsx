@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function Pay() {
   const { txRef } = useParams();

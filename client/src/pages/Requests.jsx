@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { api } from "../api";
+import { BASE } from "../config";
 
 const TYPES = [
   ["TOWELS", "Extra towels"],

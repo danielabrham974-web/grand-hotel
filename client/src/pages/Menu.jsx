@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { io } from "socket.io-client";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function Menu() {
   const { t, i18n } = useTranslation();

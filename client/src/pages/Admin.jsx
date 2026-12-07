@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { BASE } from "../config";
 
 function Section({ title, fields, onSubmit, button }) {
   const [vals, setVals] = useState({});

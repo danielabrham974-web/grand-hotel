@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function Reception() {
   const [code, setCode] = useState("");

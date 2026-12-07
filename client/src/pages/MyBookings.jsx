@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function MyBookings() {
   const [bookings, setBookings] = useState([]);

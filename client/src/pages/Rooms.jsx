@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function Rooms() {
   const { t } = useTranslation();

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../api";
+import { BASE } from "../config";
 
 export default function Auth({ setUser }) {
   const { t } = useTranslation();
