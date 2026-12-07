@@ -13,7 +13,8 @@ export default function Auth({ setUser }) {
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  async function submit() {
+  async function submit(e) {
+    e.preventDefault(); // stop the page from reloading when the form is sent
     setError("");
     try {
       if (isSignup) {
@@ -33,17 +34,37 @@ export default function Auth({ setUser }) {
   }
 
   return (
-    <div className="form">
+    <form className="form" onSubmit={submit}>
       <h2>{isSignup ? t("create") : t("welcome")}</h2>
       {error && <p className="error">{error}</p>}
-      {isSignup && <input name="name" placeholder={t("fullName")} onChange={change} />}
-      <input name="email" placeholder={t("email")} onChange={change} />
-      <input name="password" type="password" placeholder={t("password")} onChange={change} />
-      <button onClick={submit}>{isSignup ? t("signup") : t("loginBtn")}</button>
+      {isSignup && (
+        <input
+          name="name"
+          placeholder={t("fullName")}
+          autoComplete="name"
+          onChange={change}
+        />
+      )}
+      <input
+        name="email"
+        type="email"
+        placeholder={t("email")}
+        autoComplete="email"
+        autoCapitalize="none"
+        onChange={change}
+      />
+      <input
+        name="password"
+        type="password"
+        placeholder={t("password")}
+        autoComplete={isSignup ? "new-password" : "current-password"}
+        onChange={change}
+      />
+      <button type="submit">{isSignup ? t("signup") : t("loginBtn")}</button>
       <br />
-      <button className="link" onClick={() => setIsSignup(!isSignup)}>
+      <button type="button" className="link" onClick={() => setIsSignup(!isSignup)}>
         {isSignup ? t("haveAccount") : t("newAccount")}
       </button>
-    </div>
+    </form>
   );
 }
