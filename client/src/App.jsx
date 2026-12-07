@@ -13,6 +13,7 @@ import RoomOrder from "./pages/RoomOrder";
 import RoomQRs from "./pages/RoomQRs";
 import Pay from "./pages/Pay";
 import PaymentResult from "./pages/PaymentResult";
+import Admin from "./pages/Admin";
 export default function App() {
     const { t, i18n } = useTranslation();
   function switchLang() {
@@ -42,6 +43,7 @@ export default function App() {
 {user && ["ADMIN", "CHEF", "RECEPTION"].includes(user.role) && <Link to="/kitchen">Kitchen</Link>}{" "}
 {user && <Link to="/services">Services</Link>}{" "}
 {user && ["ADMIN", "RECEPTION", "HOUSEKEEPING"].includes(user.role) && <Link to="/housekeeping">Housekeeping</Link>}{" "}
+{user && user.role === "ADMIN" && <Link to="/admin">Admin</Link>}{" "}
 <button className="btn-outline" onClick={switchLang}>{i18n.language === "en" ? "አማርኛ" : "English"}</button>{" "}
           {user && ["ADMIN", "CHEF", "RECEPTION"].includes(user.role) && <Link to="/kitchen">Kitchen</Link>}{" "}
           {user ? (
@@ -67,6 +69,7 @@ export default function App() {
 <Route path="/admin/qr" element={<RoomQRs />} />
 <Route path="/pay/:txRef" element={<Pay />} />
 <Route path="/payment-result/:txRef" element={<PaymentResult />} />
+<Route path="/admin" element={<Admin />} />
       </Routes>
     </BrowserRouter>
   );
