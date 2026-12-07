@@ -3,12 +3,24 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import { BASE } from "../config";
 
+// Date helpers: "YYYY-MM-DD" in the phone's local time
+const fmt = (d) => d.toLocaleDateString("en-CA");
+const addDays = (str, n) => {
+  const d = new Date(str + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return fmt(d);
+};
+
 export default function Rooms() {
   const { t } = useTranslation();
+  const today = fmt(new Date());
   const [types, setTypes] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [dates, setDates] = useState({ checkIn: "", checkOut: "" });
+  const [dates, setDates] = useState({
+    checkIn: today,
+    checkOut: addDays(today, 1),
+  });
   const [tour, setTour] = useState(null);
 
   async function load() {
@@ -38,6 +50,18 @@ export default function Rooms() {
     return () => viewer.destroy();
   }, [tour]);
 
+  function changeCheckIn(value) {
+    if (!value) return;
+    // if check-out is not after the new check-in, move it to the next day
+    const checkOut = dates.checkOut > value ? dates.checkOut : addDays(value, 1);
+    setDates({ checkIn: value, checkOut });
+  }
+
+  function changeCheckOut(value) {
+    if (!value) return;
+    setDates({ ...dates, checkOut: value });
+  }
+
   async function book(typeId) {
     setMessage("");
     setError("");
@@ -45,7 +69,7 @@ export default function Rooms() {
       setError("Choose check-in and check-out dates first");
       return;
     }
-     try {
+    try {
       const b = await api("/bookings", "POST", { roomTypeId: typeId, ...dates });
       const p = await api("/payments/start", "POST", { bookingId: b.id });
       window.location.href = p.checkoutUrl;
@@ -61,8 +85,18 @@ export default function Rooms() {
         <h1>Grand Hotel</h1>
         <p className="sub">{t("sub")}</p>
         <div className="search">
-          <input type="date" value={dates.checkIn} onChange={(e) => setDates({ ...dates, checkIn: e.target.value })} />
-          <input type="date" value={dates.checkOut} onChange={(e) => setDates({ ...dates, checkOut: e.target.value })} />
+          <input
+            type="date"
+            value={dates.checkIn}
+            min={today}
+            onChange={(e) => changeCheckIn(e.target.value)}
+          />
+          <input
+            type="date"
+            value={dates.checkOut}
+            min={addDays(dates.checkIn, 1)}
+            onChange={(e) => changeCheckOut(e.target.value)}
+          />
           <button onClick={load}>{t("check")}</button>
         </div>
         {error && <p className="error">{error}</p>}
