@@ -88,3 +88,26 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 .cart input { width: 100%; padding: 12px 18px; margin: 12px 0; background: #0a0a0c; border: 1px solid #333; color: #fff; border-radius: 30px; }
 body { font-family: "Inter", "Noto Sans Ethiopic", sans-serif; }
 h1, h2, h3, .logo { font-family: "Playfair Display", "Noto Sans Ethiopic", serif; }
+@media (max-width: 700px) {
+  .nav { position: static; flex-direction: column; gap: 12px; padding: 14px 16px; background: #0a0a0c; }
+  .nav > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .nav span { margin: 0; }
+  .logo { font-size: 18px; letter-spacing: 4px; }
+
+  .hero { min-height: auto; padding: 40px 16px 50px; }
+  .hero .sub { font-size: 16px; margin: 14px 0 28px; }
+  .search { width: 100%; flex-direction: column; border-radius: 20px; }
+  .search input, .search button { width: 100%; }
+
+  .section-title { padding-top: 50px; }
+  .grid { grid-template-columns: 1fr; padding: 20px 16px 60px; gap: 24px; }
+  .card .imgwrap { height: 210px; }
+  .actions { flex-wrap: wrap; }
+
+  .menu-page { padding: 30px 16px 60px; }
+  .menu-item { flex-wrap: wrap; }
+  .menu-item > div:nth-child(2) { flex-basis: 100%; }
+
+  .form { margin: 40px 16px; padding: 28px 20px; }
+  .modal-box { padding: 12px; }
+}
