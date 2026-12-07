@@ -76,6 +76,34 @@ router.post("/rooms", adminOnly, async (req, res) => {
     res.status(400).json({ message: "Could not create room (room number may already exist)" });
   }
 });
+
+// Admin changes a room's status (AVAILABLE, MAINTENANCE, OCCUPIED)
+router.patch("/rooms/:id", adminOnly, async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!["AVAILABLE", "MAINTENANCE", "OCCUPIED"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+    const room = await prisma.room.update({
+      where: { id: Number(req.params.id) },
+      data: { status },
+    });
+    res.json(room);
+  } catch (err) {
+    res.status(400).json({ message: "Could not update room" });
+  }
+});
+
+// Admin deletes a room
+router.delete("/rooms/:id", adminOnly, async (req, res) => {
+  try {
+    await prisma.room.delete({ where: { id: Number(req.params.id) } });
+    res.json({ message: "Deleted" });
+  } catch (err) {
+    res.status(400).json({ message: "Cannot delete: this room has bookings. Set it to Maintenance instead." });
+  }
+});
+
 // Admin updates a room type (for example, to add the panorama)
 router.patch("/room-types/:id", adminOnly, async (req, res) => {
   try {

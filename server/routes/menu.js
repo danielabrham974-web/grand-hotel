@@ -14,6 +14,14 @@ router.get("/menu", async (req, res) => {
   res.json(items);
 });
 
+// Admin: see ALL dishes, including hidden ones
+router.get("/menu/all", adminOnly, async (req, res) => {
+  const items = await prisma.menuItem.findMany({
+    orderBy: [{ category: "asc" }, { name: "asc" }],
+  });
+  res.json(items);
+});
+
 // Admin: add a dish
 router.post("/menu", adminOnly, async (req, res) => {
   try {
@@ -57,6 +65,16 @@ router.patch("/menu/:id", adminOnly, async (req, res) => {
     res.json(item);
   } catch (err) {
     res.status(400).json({ message: "Could not update dish" });
+  }
+});
+
+// Admin: delete a dish
+router.delete("/menu/:id", adminOnly, async (req, res) => {
+  try {
+    await prisma.menuItem.delete({ where: { id: Number(req.params.id) } });
+    res.json({ message: "Deleted" });
+  } catch (err) {
+    res.status(400).json({ message: "Cannot delete: this dish is in past orders. Hide it instead." });
   }
 });
 

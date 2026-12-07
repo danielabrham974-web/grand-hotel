@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { BASE } from "../config";
 
@@ -37,6 +37,106 @@ function Section({ title, fields, onSubmit, button }) {
       {error && <p className="error">{error}</p>}
       {msg && <p className="success">{msg}</p>}
       <button onClick={submit}>{button}</button>
+    </div>
+  );
+}
+
+const rowStyle = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: 8,
+  padding: "10px 0",
+  borderBottom: "1px solid #222",
+};
+
+function Manage() {
+  const [types, setTypes] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [dishes, setDishes] = useState([]);
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+
+  async function load() {
+    setError("");
+    try {
+      const [t, r, d] = await Promise.all([api("/room-types"), api("/rooms"), api("/menu/all")]);
+      setTypes(t);
+      setRooms(r);
+      setDishes(d);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  useEffect(() => { load(); }, []);
+
+  async function run(question, path, method, body) {
+    if (question && !window.confirm(question)) return;
+    setError("");
+    setMsg("");
+    try {
+      await api(path, method, body);
+      setMsg("Done");
+      await load();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  return (
+    <div className="cart" style={{ marginBottom: 24 }}>
+      <h3>Manage (delete or hide)</h3>
+      {error && <p className="error">{error}</p>}
+      {msg && <p className="success">{msg}</p>}
+      <button className="btn-outline" onClick={load}>Refresh lists</button>
+
+      <h4 style={{ marginTop: 20 }}>Room types</h4>
+      {types.map((t) => (
+        <div key={t.id} style={rowStyle}>
+          <span>#{t.id} {t.name} ({t.basePrice} ETB)</span>
+          <button className="btn-outline"
+            onClick={() => run(`Delete room type "${t.name}"?`, `/room-types/${t.id}`, "DELETE")}>
+            Delete
+          </button>
+        </div>
+      ))}
+
+      <h4 style={{ marginTop: 20 }}>Rooms</h4>
+      {rooms.map((r) => (
+        <div key={r.id} style={rowStyle}>
+          <span>Room {r.number} - floor {r.floor} - {r.status}</span>
+          <span style={{ display: "flex", gap: 8 }}>
+            <button className="btn-outline"
+              onClick={() => run(null, `/rooms/${r.id}`, "PATCH",
+                { status: r.status === "MAINTENANCE" ? "AVAILABLE" : "MAINTENANCE" })}>
+              {r.status === "MAINTENANCE" ? "Make available" : "Maintenance"}
+            </button>
+            <button className="btn-outline"
+              onClick={() => run(`Delete room ${r.number}?`, `/rooms/${r.id}`, "DELETE")}>
+              Delete
+            </button>
+          </span>
+        </div>
+      ))}
+
+      <h4 style={{ marginTop: 20 }}>Dishes</h4>
+      {dishes.map((d) => (
+        <div key={d.id} style={rowStyle}>
+          <span>{d.name} - {d.price} ETB {d.available ? "" : "(hidden)"}</span>
+          <span style={{ display: "flex", gap: 8 }}>
+            <button className="btn-outline"
+              onClick={() => run(null, `/menu/${d.id}`, "PATCH", { available: !d.available })}>
+              {d.available ? "Hide" : "Show"}
+            </button>
+            <button className="btn-outline"
+              onClick={() => run(`Delete dish "${d.name}"?`, `/menu/${d.id}`, "DELETE")}>
+              Delete
+            </button>
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -83,6 +183,8 @@ export default function Admin() {
           ["price", "Price (ETB)", "number"], ["category", "Category (Main, Drinks...)"], ["isFasting", "", "fasting"],
           ["image", "Image URL (optional)"]]}
         onSubmit={(v) => api("/menu", "POST", v)} />
+
+      <Manage />
     </div>
   );
 }
