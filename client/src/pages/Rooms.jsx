@@ -110,7 +110,9 @@ export default function Rooms() {
         {types.map((r) => (
           <div className="card" key={r.id}>
             <div className="imgwrap">
-              {r.photoUrl ? <img src={r.photoUrl} alt={r.name} /> : <div className="noimg" />}
+             {(r.photoUrl || r.panoramaUrl)
+  ? <img src={r.photoUrl || r.panoramaUrl} alt={r.name} />
+  : <div className="noimg" />}
             </div>
             <div className="body">
               <h3>{r.name}</h3>

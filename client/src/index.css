@@ -30,6 +30,8 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 /* SEARCH BAR */
 .search { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); border-radius: 60px; backdrop-filter: blur(14px); }
 .search input { padding: 12px 18px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 30px; font-family: inherit; color-scheme: dark; }
+.search input[type="date"] { color: #fff; color-scheme: dark; background: rgba(0,0,0,0.65); min-height: 48px; }
+.search input[type="date"]::-webkit-datetime-edit { color: #fff; }
 
 /* MESSAGES */
 .error { color: #ff8f8f; padding-top: 20px; }
@@ -41,12 +43,12 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 .section-sub { text-align: center; color: #8d8a83; margin-top: 14px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 34px; padding: 40px 56px 100px; max-width: 1300px; margin: 0 auto; }
 
-/* ROOM CARDS */
+/* ROOM CARDS (photo, or the 360 panorama when there is no photo) */
 .card { position: relative; background: #121215; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.45); transition: transform 0.35s, box-shadow 0.35s; }
 .card:hover { transform: translateY(-10px); box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(217,180,74,0.5); }
 .card .imgwrap { height: 270px; overflow: hidden; background: #1c1c20; position: relative; }
 .card .imgwrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(18,18,21,0.95)); }
-.card img, .card .noimg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s; }
+.card img, .card .noimg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.7s; }
 .card:hover img { transform: scale(1.08); }
 .card .body { padding: 24px 26px 28px; margin-top: -20px; position: relative; z-index: 1; }
 .card h3 { color: #fff; font-size: 28px; margin-bottom: 6px; }
@@ -64,11 +66,13 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 .link { background: none !important; color: #d9b44a; padding: 0; margin-top: 16px; font-weight: 500; box-shadow: none !important; }
 .link:hover { text-decoration: underline; transform: none; }
 
-/* 360 POPUP (unchanged behaviour) */
+/* 360 POPUP */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10; }
 .modal-box { background: #121215; padding: 20px; width: min(950px, 95vw); border-radius: 16px; }
 .modal-box h3 { color: #d9b44a; margin-bottom: 12px; }
 .modal-box button { margin-top: 14px; }
+
+/* MENU, CART, ADMIN */
 .menu-page { max-width: 900px; margin: 0 auto; padding: 100px 24px 80px; }
 .menu-filter { display: flex; gap: 12px; justify-content: center; margin: 24px 0; }
 .menu-cat { font-size: 28px; color: #d9b44a; margin: 36px 0 14px; border-bottom: 1px solid #2a2a2e; padding-bottom: 8px; }
@@ -86,8 +90,12 @@ button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,162,
 .cart h3 { color: #d9b44a; margin-bottom: 12px; }
 .cart p { margin-bottom: 6px; }
 .cart input { width: 100%; padding: 12px 18px; margin: 12px 0; background: #0a0a0c; border: 1px solid #333; color: #fff; border-radius: 30px; }
+
+/* AMHARIC FONT */
 body { font-family: "Inter", "Noto Sans Ethiopic", sans-serif; }
 h1, h2, h3, .logo { font-family: "Playfair Display", "Noto Sans Ethiopic", serif; }
+
+/* PHONE */
 @media (max-width: 700px) {
   .nav { position: static; flex-direction: column; gap: 12px; padding: 14px 16px; background: #0a0a0c; }
   .nav > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
@@ -96,7 +104,7 @@ h1, h2, h3, .logo { font-family: "Playfair Display", "Noto Sans Ethiopic", serif
 
   .hero { min-height: auto; padding: 40px 16px 50px; }
   .hero .sub { font-size: 16px; margin: 14px 0 28px; }
-  .search { width: 100%; flex-direction: column; border-radius: 20px; }
+  .search { width: 100%; flex-direction: column; border-radius: 20px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10,10,12,0.85); }
   .search input, .search button { width: 100%; }
 
   .section-title { padding-top: 50px; }
@@ -105,22 +113,11 @@ h1, h2, h3, .logo { font-family: "Playfair Display", "Noto Sans Ethiopic", serif
   .actions { flex-wrap: wrap; }
 
   .menu-page { padding: 30px 16px 60px; }
+  .menu-filter { flex-wrap: wrap; }
   .menu-item { flex-wrap: wrap; }
   .menu-item > div:nth-child(2) { flex-basis: 100%; }
 
   .form { margin: 40px 16px; padding: 28px 20px; }
-  .modal-box { padding: 12px; }
-}.search input[type="date"] {
-  color: #fff;
-  color-scheme: dark;
-  background: rgba(0, 0, 0, 0.65);
-  min-height: 48px;
-}
-
-@media (max-width: 700px) {
-  .search {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(10, 10, 12, 0.85);
-  }
+  .modal-box { padding: 12px; max-height: 92vh; overflow-y: auto; }
+  #pano { height: 60vh !important; }
 }
