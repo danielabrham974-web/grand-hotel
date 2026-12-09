@@ -19,10 +19,11 @@ export default function Kitchen() {
     socket.on("order:updated", load);
     return () => socket.disconnect();
   }, []);
-
   async function advance(o) {
+    setError("");
     try {
-      await api(`/orders/${o.id}/status`, "PATCH", { status: NEXT[o.status] });
+      const updated = await api(`/orders/${o.id}/status`, "PATCH", { status: NEXT[o.status] });
+      setOrders((list) => list.map((x) => (x.id === o.id ? { ...x, status: updated.status } : x)));
     } catch (e) {
       setError(e.message);
     }
